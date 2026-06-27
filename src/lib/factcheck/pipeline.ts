@@ -30,10 +30,7 @@ async function extractClaim(openaiKey: string, raw: string): Promise<string> {
   return out.trim();
 }
 
-export async function runFactCheck(
-  rawInput: string,
-  opts: RunOptions
-): Promise<VerdictResult> {
+export async function runFactCheck(rawInput: string, opts: RunOptions): Promise<VerdictResult> {
   const { tavilyKey, openaiKey, onStep } = opts;
   if (!tavilyKey || !openaiKey) throw new Error("Missing API keys. Open Settings to add them.");
 
@@ -47,7 +44,7 @@ export async function runFactCheck(
   const evidence = results
     .map(
       (r, i) =>
-        `[${i + 1}] ${r.title}\nURL: ${r.url}\nDate: ${r.published_date ?? "unknown"}\nSnippet: ${r.content?.slice(0, 600) ?? ""}`
+        `[${i + 1}] ${r.title}\nURL: ${r.url}\nDate: ${r.published_date ?? "unknown"}\nSnippet: ${r.content?.slice(0, 600) ?? ""}`,
     )
     .join("\n\n");
 
@@ -79,7 +76,7 @@ Use only the provided URLs. If evidence is thin or conflicting, set verdict to U
       { role: "system", content: system },
       { role: "user", content: user },
     ],
-    { jsonMode: true }
+    { jsonMode: true },
   );
 
   let parsed: VerdictResult;
@@ -92,7 +89,7 @@ Use only the provided URLs. If evidence is thin or conflicting, set verdict to U
         { role: "system", content: system + "\nReturn valid JSON only. No code fences." },
         { role: "user", content: user },
       ],
-      { jsonMode: true }
+      { jsonMode: true },
     );
     parsed = VerdictSchema.parse(JSON.parse(raw));
   }
@@ -138,20 +135,20 @@ export async function runFactCheckFromUrl(url: string, opts: RunOptions): Promis
 export async function runFactCheckFromImage(file: File, opts: RunOptions): Promise<VerdictResult> {
   opts.onStep?.("extracting");
   const b64 = await fileToBase64(file);
-  const extracted = await openaiChat(
-    opts.openaiKey,
-    [
-      {
-        role: "user",
-        content: [
-          { type: "text", text: "Extract any factual claim or news statement visible in this image. Reply with just the text, no preface." },
-          { type: "image_url", image_url: { url: b64 } },
-        ] as any,
-      },
-    ]
-  ).catch(() => {
+  const extracted = await openaiChat(opts.openaiKey, [
+    {
+      role: "user",
+      content: [
+        {
+          type: "text",
+          text: "Extract any factual claim or news statement visible in this image. Reply with just the text, no preface.",
+        },
+        { type: "image_url", image_url: { url: b64 } },
+      ] as any,
+    },
+  ]).catch(() => {
     throw new Error(
-      "Couldn't read the image with OpenAI. Make sure your key has access to a vision-capable model, or paste the text from the image into the Text tab."
+      "Couldn't read the image with OpenAI. Make sure your key has access to a vision-capable model, or paste the text from the image into the Text tab.",
     );
   });
   if (!extracted.trim()) throw new Error("No readable claim found in the image.");

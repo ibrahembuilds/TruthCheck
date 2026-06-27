@@ -2,7 +2,10 @@ import type { TavilyResult } from "./types";
 
 const BASE = "https://api.tavily.com";
 
-export async function tavilySearch(apiKey: string, query: string): Promise<{ results: TavilyResult[]; answer?: string }> {
+export async function tavilySearch(
+  apiKey: string,
+  query: string,
+): Promise<{ results: TavilyResult[]; answer?: string }> {
   const res = await fetch(`${BASE}/search`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },

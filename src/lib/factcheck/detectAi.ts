@@ -98,16 +98,12 @@ function prettyGenerator(name: string) {
   return GENERATOR_LABELS[name] ?? name.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
-export async function detectAiImage(
-  hiveKey: string,
-  file: File
-): Promise<AiDetectionResult> {
+export async function detectAiImage(hiveKey: string, file: File): Promise<AiDetectionResult> {
   if (!hiveKey) {
     throw new HiveDetectionError({
       message: "No Hive API key configured.",
       endpoint: HIVE_ENDPOINT,
-      nextFix:
-        "Open Settings → Hive API key and paste your project key from thehive.ai.",
+      nextFix: "Open Settings → Hive API key and paste your project key from thehive.ai.",
       stage: "config",
     });
   }
@@ -203,10 +199,7 @@ export async function detectAiImage(
 
   const generators = classes
     .filter(
-      (c) =>
-        c.class !== "ai_generated" &&
-        c.class !== "not_ai_generated" &&
-        c.class !== "none"
+      (c) => c.class !== "ai_generated" && c.class !== "not_ai_generated" && c.class !== "none",
     )
     .map((c) => ({ name: prettyGenerator(c.class), score: Math.round(c.score * 100) }))
     .sort((a, b) => b.score - a.score);
@@ -220,7 +213,7 @@ export async function detectAiImage(
     // Fall back: 1 - p(none/not_ai) ~ sum of generator probs (clamped)
     aiProb = Math.min(
       1,
-      generators.reduce((s, g) => s + g.score / 100, 0)
+      generators.reduce((s, g) => s + g.score / 100, 0),
     );
   }
 

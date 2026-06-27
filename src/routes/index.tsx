@@ -1,6 +1,19 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { AlertTriangle, Bot, Camera, Copy, FileText, Image as ImageIcon, Link2, Loader2, Search, Settings, Sparkles, Type } from "lucide-react";
+import {
+  AlertTriangle,
+  Bot,
+  Camera,
+  Copy,
+  FileText,
+  Image as ImageIcon,
+  Link2,
+  Loader2,
+  Search,
+  Settings,
+  Sparkles,
+  Type,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -13,13 +26,21 @@ import { useApiKeys } from "@/hooks/useApiKeys";
 import { runFactCheck, runFactCheckFromImage, runFactCheckFromUrl } from "@/lib/factcheck/pipeline";
 import { parseDocument } from "@/lib/factcheck/parseDocument";
 import type { PipelineStep, VerdictResult } from "@/lib/factcheck/types";
-import { detectAiImage, HiveDetectionError, type AiDetectionResult } from "@/lib/factcheck/detectAi";
+import {
+  detectAiImage,
+  HiveDetectionError,
+  type AiDetectionResult,
+} from "@/lib/factcheck/detectAi";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "TruthCheck — Verify any claim with sources" },
-      { name: "description", content: "Paste a claim, URL, image, or document. Get a sourced verdict in seconds, powered by Tavily and OpenAI." },
+      {
+        name: "description",
+        content:
+          "Paste a claim, URL, image, or document. Get a sourced verdict in seconds, powered by Tavily and OpenAI.",
+      },
       { property: "og:title", content: "TruthCheck" },
       { property: "og:description", content: "Verify any claim with sources." },
     ],
@@ -148,7 +169,9 @@ function Home() {
                 type="url"
                 className="h-12 border-0 border-b border-border/70 bg-transparent px-0 text-lg shadow-none rounded-none focus-visible:ring-0 focus-visible:border-primary placeholder:text-foreground/25"
               />
-              <p className="mt-3 text-xs text-muted-foreground">We'll fetch the article and check its main claims.</p>
+              <p className="mt-3 text-xs text-muted-foreground">
+                We'll fetch the article and check its main claims.
+              </p>
             </TabsContent>
             <TabsContent value="image" className="mt-0 p-7">
               <FileDrop
@@ -189,10 +212,12 @@ function Home() {
                           setAiError(
                             new HiveDetectionError({
                               message: e?.message ?? "Detection failed",
-                              endpoint: "https://api.thehive.ai/api/v3/hive/ai-generated-image-detection",
+                              endpoint:
+                                "https://api.thehive.ai/api/v3/hive/ai-generated-image-detection",
                               stage: "network",
-                              nextFix: "Retry, and if it keeps failing check your network/extensions.",
-                            })
+                              nextFix:
+                                "Retry, and if it keeps failing check your network/extensions.",
+                            }),
                           );
                           toast.error(e?.message ?? "Detection failed");
                         }
@@ -201,12 +226,18 @@ function Home() {
                       }
                     }}
                   >
-                    {aiChecking ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
+                    {aiChecking ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Sparkles className="h-3.5 w-3.5" />
+                    )}
                     {aiChecking ? "Analyzing…" : "AI or Original?"}
                   </Button>
                 </div>
               )}
-              {image && aiError && <HiveErrorPanel error={aiError} onOpenSettings={() => setSettingsOpen(true)} />}
+              {image && aiError && (
+                <HiveErrorPanel error={aiError} onOpenSettings={() => setSettingsOpen(true)} />
+              )}
               {image && aiCheck && <AiReport result={aiCheck} />}
             </TabsContent>
             <TabsContent value="document" className="mt-0 p-7">
@@ -234,14 +265,20 @@ function Home() {
                 />
               </button>
               <span className="text-sm font-medium text-foreground">Truth only mode</span>
-              <span className="hidden text-xs text-muted-foreground sm:inline">· just the real fact + sources</span>
+              <span className="hidden text-xs text-muted-foreground sm:inline">
+                · just the real fact + sources
+              </span>
             </label>
             <button
               onClick={go}
               disabled={running}
               className="inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3 text-[15px] font-semibold text-primary-foreground shadow-lg shadow-primary/25 transition-all hover:bg-[oklch(0.62_0.2_257)] active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              {running ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" strokeWidth={2.5} />}
+              {running ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Search className="h-4 w-4" strokeWidth={2.5} />
+              )}
               {running ? "Checking…" : "Fact-check"}
             </button>
           </div>
@@ -342,10 +379,7 @@ function ImagePreview({ file }: { file: File }) {
 
 function DocumentPreview({ file }: { file: File }) {
   const url = useObjectUrl(file);
-  const isPdf = useMemo(
-    () => /pdf$/i.test(file.type) || /\.pdf$/i.test(file.name),
-    [file]
-  );
+  const isPdf = useMemo(() => /pdf$/i.test(file.type) || /\.pdf$/i.test(file.name), [file]);
   if (!url) return null;
   if (!isPdf) {
     return (
@@ -388,10 +422,7 @@ function AiReport({ result }: { result: AiDetectionResult }) {
   const realScore = 100 - aiScore;
 
   return (
-    <div
-      className="mt-4 overflow-hidden rounded-2xl border bg-card"
-      style={{ borderColor: color }}
-    >
+    <div className="mt-4 overflow-hidden rounded-2xl border bg-card" style={{ borderColor: color }}>
       <div
         className="flex items-center gap-3 px-5 py-4"
         style={{ backgroundColor: `color-mix(in oklab, ${color} 8%, transparent)` }}
@@ -421,9 +452,7 @@ function AiReport({ result }: { result: AiDetectionResult }) {
           <div className="text-2xl font-semibold tabular-nums" style={{ color }}>
             {aiScore}%
           </div>
-          <div className="text-[10px] uppercase tracking-wide text-muted-foreground">
-            AI signal
-          </div>
+          <div className="text-[10px] uppercase tracking-wide text-muted-foreground">AI signal</div>
         </div>
       </div>
 
@@ -515,10 +544,7 @@ function HiveErrorPanel({
   const needsKey = error.stage === "config" || error.status === 401 || error.status === 403;
 
   return (
-    <div
-      className="mt-4 overflow-hidden rounded-2xl border bg-card"
-      style={{ borderColor: color }}
-    >
+    <div className="mt-4 overflow-hidden rounded-2xl border bg-card" style={{ borderColor: color }}>
       <div
         className="flex items-start gap-3 px-5 py-4"
         style={{ backgroundColor: `color-mix(in oklab, ${color} 8%, transparent)` }}

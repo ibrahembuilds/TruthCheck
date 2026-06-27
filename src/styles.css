@@ -152,7 +152,10 @@
     font-feature-settings: "ss01", "cv11";
   }
 
-  h1, h2, h3, .font-serif {
+  h1,
+  h2,
+  h3,
+  .font-serif {
     font-family: var(--font-sans);
     letter-spacing: -0.03em;
     font-weight: 600;
