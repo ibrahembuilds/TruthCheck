@@ -8,11 +8,16 @@ const CONTENT_W = PAGE_W - MARGIN * 2;
 
 function verdictHex(v: VerdictResult["verdict"]): [number, number, number] {
   switch (v) {
-    case "True": return [22, 130, 79];
-    case "False": return [192, 41, 41];
-    case "Misleading": return [200, 120, 20];
-    case "Partly True": return [180, 140, 30];
-    default: return [110, 110, 120];
+    case "True":
+      return [22, 130, 79];
+    case "False":
+      return [192, 41, 41];
+    case "Misleading":
+      return [200, 120, 20];
+    case "Partly True":
+      return [180, 140, 30];
+    default:
+      return [110, 110, 120];
   }
 }
 
@@ -29,7 +34,7 @@ export function exportVerdictPdf(result: VerdictResult) {
 
   const writeBlock = (
     text: string,
-    opts: { size?: number; bold?: boolean; color?: [number, number, number]; gap?: number } = {}
+    opts: { size?: number; bold?: boolean; color?: [number, number, number]; gap?: number } = {},
   ) => {
     const { size = 11, bold = false, color = [30, 30, 35], gap = 6 } = opts;
     doc.setFont("helvetica", bold ? "bold" : "normal");
@@ -114,10 +119,11 @@ export function exportVerdictPdf(result: VerdictResult) {
       const meta = [s.domain, s.date].filter(Boolean).join(" · ");
       writeBlock(`[${i + 1}] ${s.title || s.url}`, { size: 10.5, bold: true, gap: 2 });
       if (meta) writeBlock(meta, { size: 9, color: [120, 120, 130], gap: 2 });
-      writeBlock(
-        `Stance: ${s.stance ?? "neutral"} · Relevance: ${Math.round(s.relevance ?? 0)}%`,
-        { size: 9, color: [120, 120, 130], gap: 4 }
-      );
+      writeBlock(`Stance: ${s.stance ?? "neutral"} · Relevance: ${Math.round(s.relevance ?? 0)}%`, {
+        size: 9,
+        color: [120, 120, 130],
+        gap: 4,
+      });
       if (s.excerpt) writeBlock(`"${s.excerpt}"`, { size: 9.5, gap: 4 });
       writeBlock(s.url, { size: 9, color: [80, 100, 180], gap: 12 });
     });
@@ -130,18 +136,15 @@ export function exportVerdictPdf(result: VerdictResult) {
     doc.setFont("helvetica", "normal");
     doc.setFontSize(8);
     doc.setTextColor(150);
-    doc.text(
-      `TruthCheck · Generated ${new Date().toLocaleString()}`,
-      MARGIN,
-      PAGE_H - 24
-    );
+    doc.text(`TruthCheck · Generated ${new Date().toLocaleString()}`, MARGIN, PAGE_H - 24);
     doc.text(`Page ${i} / ${pages}`, PAGE_W - MARGIN, PAGE_H - 24, { align: "right" });
   }
 
-  const slug = (result.claim || "verdict")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "")
-    .slice(0, 60) || "verdict";
+  const slug =
+    (result.claim || "verdict")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "")
+      .slice(0, 60) || "verdict";
   doc.save(`truthcheck-${slug}.pdf`);
 }

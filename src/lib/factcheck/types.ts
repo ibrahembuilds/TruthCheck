@@ -13,7 +13,7 @@ export const VerdictSchema = z.object({
         quote: z.string(),
         url: z.string(),
         sourceIndex: z.number().int().optional(),
-      })
+      }),
     )
     .default([]),
   contradicting: z
@@ -22,7 +22,7 @@ export const VerdictSchema = z.object({
         quote: z.string(),
         url: z.string(),
         sourceIndex: z.number().int().optional(),
-      })
+      }),
     )
     .default([]),
   sources: z
@@ -35,7 +35,7 @@ export const VerdictSchema = z.object({
         excerpt: z.string().optional().default(""),
         relevance: z.number().min(0).max(100).optional().default(0),
         stance: z.enum(["supports", "contradicts", "neutral"]).optional().default("neutral"),
-      })
+      }),
     )
     .default([]),
 });

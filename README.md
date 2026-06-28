@@ -40,12 +40,12 @@ for the image AI-detection feature). Provide them either way:
 
 If both are set, the Settings value wins.
 
-| Variable | Required | Purpose |
-| --- | --- | --- |
-| `VITE_TAVILY_API_KEY` | yes | Web search / evidence |
-| `VITE_OPENAI_API_KEY` | yes | Reasoning over evidence |
-| `VITE_OPENAI_MODEL` | no | Model name (default `gpt-5.5`) |
-| `VITE_HIVE_API_KEY` | no | "AI or Original?" image detection |
+| Variable              | Required | Purpose                           |
+| --------------------- | -------- | --------------------------------- |
+| `VITE_TAVILY_API_KEY` | yes      | Web search / evidence             |
+| `VITE_OPENAI_API_KEY` | yes      | Reasoning over evidence           |
+| `VITE_OPENAI_MODEL`   | no       | Model name (default `gpt-5.5`)    |
+| `VITE_HIVE_API_KEY`   | no       | "AI or Original?" image detection |
 
 > **Security note:** `VITE_`-prefixed variables are bundled into the client, so
 > the keys are visible to anyone who can load the page. This is fine for local /
@@ -53,13 +53,13 @@ If both are set, the Settings value wins.
 
 ## Scripts
 
-| Command | Description |
-| --- | --- |
-| `bun dev` | Start the dev server |
-| `bun run build` | Production build |
+| Command           | Description                  |
+| ----------------- | ---------------------------- |
+| `bun dev`         | Start the dev server         |
+| `bun run build`   | Production build             |
 | `bun run preview` | Preview the production build |
-| `bun run lint` | Lint |
-| `bun run format` | Format with Prettier |
+| `bun run lint`    | Lint                         |
+| `bun run format`  | Format with Prettier         |
 
 ## Project layout
 

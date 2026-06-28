@@ -6,11 +6,16 @@ import { exportVerdictPdf } from "@/lib/factcheck/exportPdf";
 
 function verdictColor(v: VerdictResult["verdict"]) {
   switch (v) {
-    case "True": return "var(--verdict-true)";
-    case "False": return "var(--verdict-false)";
-    case "Misleading": return "var(--verdict-misleading)";
-    case "Partly True": return "var(--verdict-partly)";
-    default: return "var(--verdict-unverified)";
+    case "True":
+      return "var(--verdict-true)";
+    case "False":
+      return "var(--verdict-false)";
+    case "Misleading":
+      return "var(--verdict-misleading)";
+    case "Partly True":
+      return "var(--verdict-partly)";
+    default:
+      return "var(--verdict-unverified)";
   }
 }
 
@@ -20,7 +25,13 @@ function stanceColor(stance?: string) {
   return "var(--verdict-unverified)";
 }
 
-export function VerdictCard({ result, truthOnly = false }: { result: VerdictResult; truthOnly?: boolean }) {
+export function VerdictCard({
+  result,
+  truthOnly = false,
+}: {
+  result: VerdictResult;
+  truthOnly?: boolean;
+}) {
   const color = verdictColor(result.verdict);
   const truthColor = "var(--verdict-true)";
   const claimIsTrue = result.verdict === "True";
@@ -41,48 +52,68 @@ export function VerdictCard({ result, truthOnly = false }: { result: VerdictResu
             <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
               {claimIsTrue ? "Verified" : "The truth"}
             </p>
-            <h2 className="font-serif text-3xl md:text-4xl leading-tight" style={{ color: claimIsTrue ? truthColor : color }}>
+            <h2
+              className="font-serif text-3xl md:text-4xl leading-tight"
+              style={{ color: claimIsTrue ? truthColor : color }}
+            >
               {truthHeadline}
             </h2>
             <p className="pt-2 text-lg leading-relaxed">
               {renderWithCitations(result.truth || result.summary, result.sources)}
             </p>
           </div>
-          <Button variant="outline" size="sm" className="gap-2" onClick={() => exportVerdictPdf(result)}>
+          <Button
+            variant="outline"
+            size="sm"
+            className="gap-2"
+            onClick={() => exportVerdictPdf(result)}
+          >
             <Download className="h-4 w-4" />
             Export PDF
           </Button>
         </header>
       ) : (
-      <header className="space-y-4">
-        <div className="flex items-baseline justify-between gap-4 flex-wrap">
-          <div className="space-y-1">
-            <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Verdict</p>
-            <h2 className="font-serif text-4xl md:text-5xl" style={{ color }}>{result.verdict}</h2>
-          </div>
-          <div className="flex items-start gap-4">
-            <div className="text-right">
-              <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Confidence</p>
-              <p className="font-serif text-3xl" style={{ color }}>{Math.round(result.confidence)}%</p>
+        <header className="space-y-4">
+          <div className="flex items-baseline justify-between gap-4 flex-wrap">
+            <div className="space-y-1">
+              <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Verdict</p>
+              <h2 className="font-serif text-4xl md:text-5xl" style={{ color }}>
+                {result.verdict}
+              </h2>
             </div>
-            <Button
-              variant="outline"
-              size="sm"
-              className="gap-2"
-              onClick={() => exportVerdictPdf(result)}
-            >
-              <Download className="h-4 w-4" />
-              Export PDF
-            </Button>
+            <div className="flex items-start gap-4">
+              <div className="text-right">
+                <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
+                  Confidence
+                </p>
+                <p className="font-serif text-3xl" style={{ color }}>
+                  {Math.round(result.confidence)}%
+                </p>
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                className="gap-2"
+                onClick={() => exportVerdictPdf(result)}
+              >
+                <Download className="h-4 w-4" />
+                Export PDF
+              </Button>
+            </div>
           </div>
-        </div>
-        <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
-          <div className="h-full rounded-full transition-all" style={{ width: `${result.confidence}%`, backgroundColor: color }} />
-        </div>
-      </header>
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+            <div
+              className="h-full rounded-full transition-all"
+              style={{ width: `${result.confidence}%`, backgroundColor: color }}
+            />
+          </div>
+        </header>
       )}
 
-      <section className="space-y-2 border-l-2 pl-4" style={{ borderColor: truthOnly ? "var(--border)" : color }}>
+      <section
+        className="space-y-2 border-l-2 pl-4"
+        style={{ borderColor: truthOnly ? "var(--border)" : color }}
+      >
         <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Claim evaluated</p>
         <p className="text-base font-medium">{result.claim}</p>
       </section>
@@ -90,7 +121,10 @@ export function VerdictCard({ result, truthOnly = false }: { result: VerdictResu
       {result.truth ? (
         <section
           className="rounded-xl border-2 p-5 space-y-2"
-          style={{ borderColor: truthColor, backgroundColor: "color-mix(in srgb, var(--verdict-true) 6%, transparent)" }}
+          style={{
+            borderColor: truthColor,
+            backgroundColor: "color-mix(in srgb, var(--verdict-true) 6%, transparent)",
+          }}
         >
           <div className="flex items-center gap-2">
             <CheckCircle2 className="h-4 w-4" style={{ color: truthColor }} />
@@ -122,8 +156,20 @@ export function VerdictCard({ result, truthOnly = false }: { result: VerdictResu
 
       {!truthOnly && (
         <div className="grid gap-6 md:grid-cols-2">
-          <EvidenceList title="Supporting" items={result.supporting} icon={<ThumbsUp className="h-4 w-4" />} color="var(--verdict-true)" sources={result.sources} />
-          <EvidenceList title="Contradicting" items={result.contradicting} icon={<ThumbsDown className="h-4 w-4" />} color="var(--verdict-false)" sources={result.sources} />
+          <EvidenceList
+            title="Supporting"
+            items={result.supporting}
+            icon={<ThumbsUp className="h-4 w-4" />}
+            color="var(--verdict-true)"
+            sources={result.sources}
+          />
+          <EvidenceList
+            title="Contradicting"
+            items={result.contradicting}
+            icon={<ThumbsDown className="h-4 w-4" />}
+            color="var(--verdict-false)"
+            sources={result.sources}
+          />
         </div>
       )}
 
@@ -135,7 +181,10 @@ export function VerdictCard({ result, truthOnly = false }: { result: VerdictResu
               const sc = stanceColor(s.stance);
               const rel = Math.max(0, Math.min(100, Math.round(s.relevance ?? 0)));
               return (
-                <li key={i} className="rounded-xl border border-border p-4 hover:bg-accent/30 transition-colors">
+                <li
+                  key={i}
+                  className="rounded-xl border border-border p-4 hover:bg-accent/30 transition-colors"
+                >
                   <div className="flex items-start gap-3">
                     <span
                       className="mt-0.5 inline-flex h-6 min-w-6 items-center justify-center rounded-md px-1.5 text-xs font-semibold text-white"
@@ -166,13 +215,18 @@ export function VerdictCard({ result, truthOnly = false }: { result: VerdictResu
                         {s.domain}
                         {s.date ? ` · ${s.date}` : ""}
                         {s.stance && s.stance !== "neutral" ? (
-                          <span className="ml-2 rounded px-1.5 py-0.5 text-[10px] uppercase tracking-wider" style={{ color: sc, border: `1px solid ${sc}` }}>
+                          <span
+                            className="ml-2 rounded px-1.5 py-0.5 text-[10px] uppercase tracking-wider"
+                            style={{ color: sc, border: `1px solid ${sc}` }}
+                          >
                             {s.stance}
                           </span>
                         ) : null}
                       </p>
                       {s.excerpt ? (
-                        <p className="mt-2 text-sm italic text-foreground/80 line-clamp-3">"{s.excerpt}"</p>
+                        <p className="mt-2 text-sm italic text-foreground/80 line-clamp-3">
+                          "{s.excerpt}"
+                        </p>
                       ) : null}
                       <div className="mt-3 flex items-center gap-2">
                         <div className="h-1 flex-1 overflow-hidden rounded-full bg-muted">
@@ -213,7 +267,10 @@ function EvidenceList({
   return (
     <section className="space-y-3">
       <div className="flex items-center gap-2">
-        <span className={cn("flex h-6 w-6 items-center justify-center rounded-full text-white")} style={{ backgroundColor: color }}>
+        <span
+          className={cn("flex h-6 w-6 items-center justify-center rounded-full text-white")}
+          style={{ backgroundColor: color }}
+        >
           {icon}
         </span>
         <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">{title}</p>
@@ -226,7 +283,9 @@ function EvidenceList({
             const found = sources.findIndex((s) => s.url === it.url);
             const idx = it.sourceIndex ?? (found >= 0 ? found + 1 : null);
             let host = "";
-            try { host = new URL(it.url).hostname.replace(/^www\./, ""); } catch {}
+            try {
+              host = new URL(it.url).hostname.replace(/^www\./, "");
+            } catch {}
             return (
               <li key={i} className="rounded-lg border border-border p-3 text-sm">
                 <div className="flex items-start gap-2">
@@ -240,7 +299,12 @@ function EvidenceList({
                   ) : null}
                   <p className="leading-relaxed">"{it.quote}"</p>
                 </div>
-                <a href={it.url} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground hover:underline">
+                <a
+                  href={it.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-2 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground hover:underline"
+                >
                   {host || it.url}
                   <ExternalLink className="h-3 w-3" />
                 </a>

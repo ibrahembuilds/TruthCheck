@@ -11,7 +11,7 @@ export const DEFAULT_MODEL = import.meta.env.VITE_OPENAI_MODEL || "gpt-5.5";
 export async function openaiChat(
   apiKey: string,
   messages: ChatMessage[],
-  opts: { jsonMode?: boolean; model?: string; temperature?: number } = {}
+  opts: { jsonMode?: boolean; model?: string; temperature?: number } = {},
 ): Promise<string> {
   const body: Record<string, unknown> = {
     model: opts.model ?? DEFAULT_MODEL,

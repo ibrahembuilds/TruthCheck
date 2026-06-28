@@ -26,12 +26,22 @@ export function PipelineStatus({ step }: { step: PipelineStep }) {
                   "flex h-6 w-6 items-center justify-center rounded-full border",
                   done && "border-foreground bg-foreground text-background",
                   active && "border-foreground",
-                  !done && !active && "border-border text-muted-foreground"
+                  !done && !active && "border-border text-muted-foreground",
                 )}
               >
-                {done ? <Check className="h-3.5 w-3.5" /> : active ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : i + 1}
+                {done ? (
+                  <Check className="h-3.5 w-3.5" />
+                ) : active ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  i + 1
+                )}
               </span>
-              <span className={cn(done ? "text-foreground" : active ? "text-foreground" : "text-muted-foreground")}>
+              <span
+                className={cn(
+                  done ? "text-foreground" : active ? "text-foreground" : "text-muted-foreground",
+                )}
+              >
                 {s.label}
               </span>
             </li>
