@@ -4,26 +4,43 @@ const TAVILY_KEY = "truthcheck.tavilyKey";
 const OPENAI_KEY = "truthcheck.openaiKey";
 const HIVE_KEY = "truthcheck.hiveKey";
 
-// Keys can be provided up-front via a .env file (see .env.example). Anything set
-// there is used as the default; the Settings dialog still lets you override per
-// browser via localStorage. localStorage wins when present so you can change
-// keys without editing files.
-const ENV_TAVILY = import.meta.env.VITE_TAVILY_API_KEY ?? "";
-const ENV_OPENAI = import.meta.env.VITE_OPENAI_API_KEY ?? "";
-const ENV_HIVE = import.meta.env.VITE_HIVE_API_KEY ?? "";
+interface ServerKeys {
+  tavily: boolean;
+  openai: boolean;
+  hive: boolean;
+}
 
+// Keys are no longer read from VITE_ env vars — those get bundled into the
+// client and are visible to anyone who loads the page. Instead the deployment's
+// keys live on the server (TAVILY_API_KEY / OPENAI_API_KEY / HIVE_API_KEY) and
+// are used by the /api/* proxies. The Settings dialog still lets each visitor
+// store their own keys in this browser's localStorage, which take precedence.
 export function useApiKeys() {
-  const [tavilyKey, setTavilyKey] = useState(ENV_TAVILY);
-  const [openaiKey, setOpenaiKey] = useState(ENV_OPENAI);
-  const [hiveKey, setHiveKey] = useState(ENV_HIVE);
+  const [tavilyKey, setTavilyKey] = useState("");
+  const [openaiKey, setOpenaiKey] = useState("");
+  const [hiveKey, setHiveKey] = useState("");
+  const [serverKeys, setServerKeys] = useState<ServerKeys>({
+    tavily: false,
+    openai: false,
+    hive: false,
+  });
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    setTavilyKey(localStorage.getItem(TAVILY_KEY) || ENV_TAVILY);
-    setOpenaiKey(localStorage.getItem(OPENAI_KEY) || ENV_OPENAI);
-    setHiveKey(localStorage.getItem(HIVE_KEY) || ENV_HIVE);
+    setTavilyKey(localStorage.getItem(TAVILY_KEY) || "");
+    setOpenaiKey(localStorage.getItem(OPENAI_KEY) || "");
+    setHiveKey(localStorage.getItem(HIVE_KEY) || "");
     setLoaded(true);
+
+    // Discover which keys the server already holds so visitors don't need their
+    // own. Only booleans are returned — never the key values.
+    fetch("/api/config")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d) setServerKeys({ tavily: !!d.tavily, openai: !!d.openai, hive: !!d.hive });
+      })
+      .catch(() => {});
   }, []);
 
   const save = (t: string, o: string, h: string = "") => {
@@ -39,9 +56,9 @@ export function useApiKeys() {
     localStorage.removeItem(TAVILY_KEY);
     localStorage.removeItem(OPENAI_KEY);
     localStorage.removeItem(HIVE_KEY);
-    setTavilyKey(ENV_TAVILY);
-    setOpenaiKey(ENV_OPENAI);
-    setHiveKey(ENV_HIVE);
+    setTavilyKey("");
+    setOpenaiKey("");
+    setHiveKey("");
   };
 
   return {
@@ -51,6 +68,8 @@ export function useApiKeys() {
     save,
     clear,
     loaded,
-    hasKeys: !!tavilyKey && !!openaiKey,
+    // A capability is available if this browser has a key OR the server does.
+    hasKeys: (!!tavilyKey || serverKeys.tavily) && (!!openaiKey || serverKeys.openai),
+    hasHive: !!hiveKey || serverKeys.hive,
   };
 }

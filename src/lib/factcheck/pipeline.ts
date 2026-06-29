@@ -32,7 +32,8 @@ async function extractClaim(openaiKey: string, raw: string): Promise<string> {
 
 export async function runFactCheck(rawInput: string, opts: RunOptions): Promise<VerdictResult> {
   const { tavilyKey, openaiKey, onStep } = opts;
-  if (!tavilyKey || !openaiKey) throw new Error("Missing API keys. Open Settings to add them.");
+  // Keys may be empty here: the /api/* proxies fall back to keys configured on
+  // the server. If neither side has a key the proxy returns a clear error.
 
   onStep?.("extracting");
   const claim = await extractClaim(openaiKey, rawInput);

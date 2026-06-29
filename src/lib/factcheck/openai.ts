@@ -1,32 +1,32 @@
-const BASE = "https://api.openai.com/v1";
-
 export interface ChatMessage {
   role: "system" | "user" | "assistant";
   content: string | Array<Record<string, unknown>>;
 }
 
-// Override the model from .env with VITE_OPENAI_MODEL (e.g. gpt-4o, gpt-4o-mini).
-export const DEFAULT_MODEL = import.meta.env.VITE_OPENAI_MODEL || "gpt-5.5";
+// Requests go through the /api/openai server proxy so the OpenAI key stays on
+// the server and is never bundled into the client. The actual model is chosen
+// server-side (OPENAI_MODEL env var); this constant is only a display default.
+export const DEFAULT_MODEL = "gpt-5.5";
 
 export async function openaiChat(
   apiKey: string,
   messages: ChatMessage[],
   opts: { jsonMode?: boolean; model?: string; temperature?: number } = {},
 ): Promise<string> {
-  const body: Record<string, unknown> = {
-    model: opts.model ?? DEFAULT_MODEL,
-    messages,
-  };
-  if (opts.temperature !== undefined) body.temperature = opts.temperature;
-  if (opts.jsonMode) body.response_format = { type: "json_object" };
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  // Only forward a key if the visitor supplied their own; otherwise the server
+  // uses its configured key.
+  if (apiKey) headers["X-OpenAI-Key"] = apiKey;
 
-  const res = await fetch(`${BASE}/chat/completions`, {
+  const res = await fetch("/api/openai", {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${apiKey}`,
-    },
-    body: JSON.stringify(body),
+    headers,
+    body: JSON.stringify({
+      messages,
+      jsonMode: opts.jsonMode,
+      model: opts.model,
+      temperature: opts.temperature,
+    }),
   });
   if (!res.ok) {
     throw new Error(`OpenAI failed: ${res.status} ${await res.text()}`);

@@ -49,7 +49,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Home() {
-  const { tavilyKey, openaiKey, hiveKey, save, clear, hasKeys, loaded } = useApiKeys();
+  const { tavilyKey, openaiKey, hiveKey, save, clear, hasKeys, hasHive, loaded } = useApiKeys();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [tab, setTab] = useState("text");
   const [text, setText] = useState("");
@@ -193,7 +193,7 @@ function Home() {
                     className="gap-2"
                     disabled={aiChecking}
                     onClick={async () => {
-                      if (!hiveKey) {
+                      if (!hasHive) {
                         setSettingsOpen(true);
                         toast.message("Add your Hive API key to run AI image detection");
                         return;

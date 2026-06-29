@@ -47,8 +47,10 @@ export function SettingsDialog({
         <DialogHeader>
           <DialogTitle className="font-serif text-2xl">API Keys</DialogTitle>
           <DialogDescription>
-            Stored only in your browser's local storage (or preset via a .env file). Requests go
-            directly from this tab to Tavily, OpenAI and Hive. Don't use shared computers.
+            Optional — the deployment may already provide keys on the server. Anything you enter
+            here is stored only in your browser's local storage and used instead of the server's
+            keys. Requests are proxied through the app's server, so keys are never exposed to other
+            sites. Don't use shared computers.
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4 py-2">
@@ -128,10 +130,6 @@ export function SettingsDialog({
           </Button>
           <Button
             onClick={() => {
-              if (!t.trim() || !o.trim()) {
-                toast.error("Tavily and OpenAI keys are required");
-                return;
-              }
               onSave(t.trim(), o.trim(), h.trim());
               toast.success("Saved");
               onOpenChange(false);
