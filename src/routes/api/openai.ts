@@ -16,7 +16,11 @@ export const Route = createFileRoute("/api/openai")({
     handlers: {
       OPTIONS: async () => new Response(null, { status: 204, headers: CORS }),
       POST: async ({ request }) => {
-        const apiKey = request.headers.get("x-openai-key") || process.env.OPENAI_API_KEY || "";
+        const apiKey =
+          request.headers.get("x-openai-key") ||
+          process.env.OPENAI_API_KEY ||
+          process.env.VITE_OPENAI_API_KEY ||
+          "";
         if (!apiKey) {
           return new Response(
             JSON.stringify({
@@ -34,7 +38,7 @@ export const Route = createFileRoute("/api/openai")({
         };
 
         const body: Record<string, unknown> = {
-          model: model || process.env.OPENAI_MODEL || "gpt-5.5",
+          model: model || process.env.OPENAI_MODEL || process.env.VITE_OPENAI_MODEL || "gpt-5.5",
           messages,
         };
         if (temperature !== undefined) body.temperature = temperature;
