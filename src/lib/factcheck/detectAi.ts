@@ -45,7 +45,7 @@ const HIVE_PROXY = "/api/hive-detect";
 function fixFor(status: number, snippet: string): string {
   const s = snippet.toLowerCase();
   if (status === 401 || status === 403) {
-    return "Your Hive key was rejected. Open Settings → Hive API key and paste a fresh project key that has the AI-Generated Image Detection model enabled.";
+    return "The server's Hive key was rejected. Update HIVE_API_KEY in your server environment with a project key that has the AI-Generated Image Detection model enabled.";
   }
   if (status === 404) {
     return "The model endpoint wasn't found on your project. In Hive, add the 'AI-Generated Image Detection' model to the project this key belongs to, then retry.";
