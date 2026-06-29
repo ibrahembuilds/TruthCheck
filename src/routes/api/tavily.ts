@@ -16,7 +16,11 @@ export const Route = createFileRoute("/api/tavily")({
     handlers: {
       OPTIONS: async () => new Response(null, { status: 204, headers: CORS }),
       POST: async ({ request }) => {
-        const apiKey = request.headers.get("x-tavily-key") || process.env.TAVILY_API_KEY || "";
+        const apiKey =
+          request.headers.get("x-tavily-key") ||
+          process.env.TAVILY_API_KEY ||
+          process.env.VITE_TAVILY_API_KEY ||
+          "";
         if (!apiKey) {
           return new Response(
             JSON.stringify({

@@ -15,7 +15,11 @@ export const Route = createFileRoute("/api/hive-detect")({
       OPTIONS: async () => new Response(null, { status: 204, headers: CORS }),
       POST: async ({ request }) => {
         // The key lives server-side (HIVE_API_KEY) and is never shipped to the browser.
-        const hiveKey = request.headers.get("x-hive-key") || process.env.HIVE_API_KEY || "";
+        const hiveKey =
+          request.headers.get("x-hive-key") ||
+          process.env.HIVE_API_KEY ||
+          process.env.VITE_HIVE_API_KEY ||
+          "";
         if (!hiveKey) {
           return new Response(
             JSON.stringify({

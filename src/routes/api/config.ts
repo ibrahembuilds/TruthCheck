@@ -17,9 +17,12 @@ export const Route = createFileRoute("/api/config")({
       GET: async () =>
         new Response(
           JSON.stringify({
-            tavily: !!process.env.TAVILY_API_KEY,
-            openai: !!process.env.OPENAI_API_KEY,
-            hive: !!process.env.HIVE_API_KEY,
+            // Also accept VITE_-prefixed names for backward compatibility with
+            // existing deployments. These are read server-side only and are
+            // never bundled into the client.
+            tavily: !!(process.env.TAVILY_API_KEY || process.env.VITE_TAVILY_API_KEY),
+            openai: !!(process.env.OPENAI_API_KEY || process.env.VITE_OPENAI_API_KEY),
+            hive: !!(process.env.HIVE_API_KEY || process.env.VITE_HIVE_API_KEY),
           }),
           { headers: { "Content-Type": "application/json", ...CORS } },
         ),
