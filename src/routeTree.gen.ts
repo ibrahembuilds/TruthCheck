@@ -10,11 +10,24 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ApiTavilyRouteImport } from './routes/api/tavily'
+import { Route as ApiOpenaiRouteImport } from './routes/api/openai'
 import { Route as ApiHiveDetectRouteImport } from './routes/api/hive-detect'
+import { Route as ApiConfigRouteImport } from './routes/api/config'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiTavilyRoute = ApiTavilyRouteImport.update({
+  id: '/api/tavily',
+  path: '/api/tavily',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiOpenaiRoute = ApiOpenaiRouteImport.update({
+  id: '/api/openai',
+  path: '/api/openai',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiHiveDetectRoute = ApiHiveDetectRouteImport.update({
@@ -22,31 +35,55 @@ const ApiHiveDetectRoute = ApiHiveDetectRouteImport.update({
   path: '/api/hive-detect',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiConfigRoute = ApiConfigRouteImport.update({
+  id: '/api/config',
+  path: '/api/config',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/api/config': typeof ApiConfigRoute
   '/api/hive-detect': typeof ApiHiveDetectRoute
+  '/api/openai': typeof ApiOpenaiRoute
+  '/api/tavily': typeof ApiTavilyRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/api/config': typeof ApiConfigRoute
   '/api/hive-detect': typeof ApiHiveDetectRoute
+  '/api/openai': typeof ApiOpenaiRoute
+  '/api/tavily': typeof ApiTavilyRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/api/config': typeof ApiConfigRoute
   '/api/hive-detect': typeof ApiHiveDetectRoute
+  '/api/openai': typeof ApiOpenaiRoute
+  '/api/tavily': typeof ApiTavilyRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/api/hive-detect'
+  fullPaths:
+    '/' | '/api/config' | '/api/hive-detect' | '/api/openai' | '/api/tavily'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/hive-detect'
-  id: '__root__' | '/' | '/api/hive-detect'
+  to: '/' | '/api/config' | '/api/hive-detect' | '/api/openai' | '/api/tavily'
+  id:
+    | '__root__'
+    | '/'
+    | '/api/config'
+    | '/api/hive-detect'
+    | '/api/openai'
+    | '/api/tavily'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ApiConfigRoute: typeof ApiConfigRoute
   ApiHiveDetectRoute: typeof ApiHiveDetectRoute
+  ApiOpenaiRoute: typeof ApiOpenaiRoute
+  ApiTavilyRoute: typeof ApiTavilyRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -58,6 +95,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/tavily': {
+      id: '/api/tavily'
+      path: '/api/tavily'
+      fullPath: '/api/tavily'
+      preLoaderRoute: typeof ApiTavilyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/openai': {
+      id: '/api/openai'
+      path: '/api/openai'
+      fullPath: '/api/openai'
+      preLoaderRoute: typeof ApiOpenaiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/hive-detect': {
       id: '/api/hive-detect'
       path: '/api/hive-detect'
@@ -65,12 +116,22 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiHiveDetectRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/config': {
+      id: '/api/config'
+      path: '/api/config'
+      fullPath: '/api/config'
+      preLoaderRoute: typeof ApiConfigRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ApiConfigRoute: ApiConfigRoute,
   ApiHiveDetectRoute: ApiHiveDetectRoute,
+  ApiOpenaiRoute: ApiOpenaiRoute,
+  ApiTavilyRoute: ApiTavilyRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

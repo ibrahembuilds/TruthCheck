@@ -14,12 +14,20 @@ export const Route = createFileRoute("/api/hive-detect")({
     handlers: {
       OPTIONS: async () => new Response(null, { status: 204, headers: CORS }),
       POST: async ({ request }) => {
-        const hiveKey = request.headers.get("x-hive-key") || "";
+        // The key lives server-side (HIVE_API_KEY) and is never shipped to the
+        // browser; a visitor may override it via the X-Hive-Key header.
+        const hiveKey = request.headers.get("x-hive-key") || process.env.HIVE_API_KEY || "";
         if (!hiveKey) {
-          return new Response(JSON.stringify({ error: "Missing X-Hive-Key header" }), {
-            status: 400,
-            headers: { "Content-Type": "application/json", ...CORS },
-          });
+          return new Response(
+            JSON.stringify({
+              error:
+                "No Hive API key configured. Set HIVE_API_KEY on the server or add one in Settings.",
+            }),
+            {
+              status: 400,
+              headers: { "Content-Type": "application/json", ...CORS },
+            },
+          );
         }
         const reqBody = await request.text();
         const upstream = await fetch(HIVE_ENDPOINT, {

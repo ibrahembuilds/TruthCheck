@@ -16,8 +16,10 @@ is by [OpenAI](https://platform.openai.com).
 3. **Analyze** the evidence with OpenAI and return a strict JSON verdict.
 4. **Render** the verdict card (and let you download a PDF report).
 
-All API calls go directly from your browser to each provider — there is no
-backend storing your data.
+API calls are proxied through the app's own server routes (`/api/openai`,
+`/api/tavily`, `/api/hive-detect`), which inject the keys from server-side
+environment variables. The keys are never bundled into the client or exposed to
+the browser, so the app is safe to deploy publicly. No request data is stored.
 
 ## Setup
 
@@ -34,22 +36,25 @@ bun dev                # http://localhost:3000
 You need a **Tavily** key and an **OpenAI** key. A **Hive** key is optional (only
 for the image AI-detection feature). Provide them either way:
 
-- **`.env` file** — copy `.env.example` to `.env` and fill in the values.
+- **Server env vars** — copy `.env.example` to `.env` and fill in the values
+  (locally), or set the same variables in your host's dashboard when deploying.
+  These stay on the server and are used by the `/api/*` proxies.
 - **In-app Settings** — click the gear icon and paste keys (saved to your
-  browser's `localStorage`).
+  browser's `localStorage`). Useful when you want visitors to use their own keys.
 
-If both are set, the Settings value wins.
+If both are set, the per-browser Settings value wins for that visitor.
 
-| Variable              | Required | Purpose                           |
-| --------------------- | -------- | --------------------------------- |
-| `VITE_TAVILY_API_KEY` | yes      | Web search / evidence             |
-| `VITE_OPENAI_API_KEY` | yes      | Reasoning over evidence           |
-| `VITE_OPENAI_MODEL`   | no       | Model name (default `gpt-5.5`)    |
-| `VITE_HIVE_API_KEY`   | no       | "AI or Original?" image detection |
+| Variable          | Required | Purpose                           |
+| ----------------- | -------- | --------------------------------- |
+| `TAVILY_API_KEY`  | yes      | Web search / evidence             |
+| `OPENAI_API_KEY`  | yes      | Reasoning over evidence           |
+| `OPENAI_MODEL`    | no       | Model name (default `gpt-5.5`)    |
+| `HIVE_API_KEY`    | no       | "AI or Original?" image detection |
 
-> **Security note:** `VITE_`-prefixed variables are bundled into the client, so
-> the keys are visible to anyone who can load the page. This is fine for local /
-> personal use. Don't deploy a build containing real keys to a public host.
+> **Security note:** These variables have **no** `VITE_` prefix, so they are not
+> bundled into the client — the keys never reach the browser. All provider
+> requests are made server-side by the `/api/*` routes. It is safe to deploy this
+> app with real keys set in your host's environment.
 
 ## Scripts
 
@@ -63,7 +68,8 @@ If both are set, the Settings value wins.
 
 ## Project layout
 
-- `src/routes/` — pages (file-based routing) and the `/api/hive-detect` proxy.
+- `src/routes/` — pages (file-based routing) and the server proxies under
+  `/api/` (`openai`, `tavily`, `hive-detect`, and `config`).
 - `src/components/` — UI (`SettingsDialog`, `VerdictCard`, `PipelineStatus`, plus
   the shadcn primitives in `components/ui/`).
 - `src/lib/factcheck/` — the pipeline: `tavily.ts`, `openai.ts`, `pipeline.ts`,

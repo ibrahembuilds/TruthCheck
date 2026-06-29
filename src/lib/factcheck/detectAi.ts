@@ -99,14 +99,9 @@ function prettyGenerator(name: string) {
 }
 
 export async function detectAiImage(hiveKey: string, file: File): Promise<AiDetectionResult> {
-  if (!hiveKey) {
-    throw new HiveDetectionError({
-      message: "No Hive API key configured.",
-      endpoint: HIVE_ENDPOINT,
-      nextFix: "Open Settings → Hive API key and paste your project key from thehive.ai.",
-      stage: "config",
-    });
-  }
+  // No client-side key check: the key may be configured on the server. We only
+  // forward X-Hive-Key when the visitor supplied their own; otherwise the
+  // /api/hive-detect proxy falls back to its server key.
 
   // Hive v3 playground accepts JSON with media_base64 (≤20MB).
   const dataUrl: string = await new Promise((resolve, reject) => {
@@ -120,14 +115,14 @@ export async function detectAiImage(hiveKey: string, file: File): Promise<AiDete
     input: [{ media_base64: dataUrl }],
   });
 
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (hiveKey) headers["X-Hive-Key"] = hiveKey;
+
   let res: Response;
   try {
     res = await fetch(HIVE_PROXY, {
       method: "POST",
-      headers: {
-        "X-Hive-Key": hiveKey,
-        "Content-Type": "application/json",
-      },
+      headers,
       body: payload,
     });
   } catch (e: any) {
