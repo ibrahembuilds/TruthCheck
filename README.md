@@ -34,22 +34,18 @@ bun dev                # http://localhost:3000
 ### API keys
 
 You need a **Tavily** key and an **OpenAI** key. A **Hive** key is optional (only
-for the image AI-detection feature). Provide them either way:
+for the image AI-detection feature). Set them as server environment variables:
+copy `.env.example` to `.env` and fill in the values (locally), or set the same
+variables in your host's dashboard when deploying. They stay on the server and
+are used by the `/api/*` proxies — there is no in-app key entry, and the keys are
+never sent to the browser.
 
-- **Server env vars** — copy `.env.example` to `.env` and fill in the values
-  (locally), or set the same variables in your host's dashboard when deploying.
-  These stay on the server and are used by the `/api/*` proxies.
-- **In-app Settings** — click the gear icon and paste keys (saved to your
-  browser's `localStorage`). Useful when you want visitors to use their own keys.
-
-If both are set, the per-browser Settings value wins for that visitor.
-
-| Variable          | Required | Purpose                           |
-| ----------------- | -------- | --------------------------------- |
-| `TAVILY_API_KEY`  | yes      | Web search / evidence             |
-| `OPENAI_API_KEY`  | yes      | Reasoning over evidence           |
-| `OPENAI_MODEL`    | no       | Model name (default `gpt-5.5`)    |
-| `HIVE_API_KEY`    | no       | "AI or Original?" image detection |
+| Variable         | Required | Purpose                           |
+| ---------------- | -------- | --------------------------------- |
+| `TAVILY_API_KEY` | yes      | Web search / evidence             |
+| `OPENAI_API_KEY` | yes      | Reasoning over evidence           |
+| `OPENAI_MODEL`   | no       | Model name (default `gpt-5.5`)    |
+| `HIVE_API_KEY`   | no       | "AI or Original?" image detection |
 
 > **Security note:** These variables have **no** `VITE_` prefix, so they are not
 > bundled into the client — the keys never reach the browser. All provider
@@ -70,8 +66,9 @@ If both are set, the per-browser Settings value wins for that visitor.
 
 - `src/routes/` — pages (file-based routing) and the server proxies under
   `/api/` (`openai`, `tavily`, `hive-detect`, and `config`).
-- `src/components/` — UI (`SettingsDialog`, `VerdictCard`, `PipelineStatus`, plus
-  the shadcn primitives in `components/ui/`).
+- `src/components/` — UI (`VerdictCard`, `PipelineStatus`, plus the shadcn
+  primitives in `components/ui/`).
 - `src/lib/factcheck/` — the pipeline: `tavily.ts`, `openai.ts`, `pipeline.ts`,
   `parseDocument.ts`, `detectAi.ts`, `exportPdf.ts`, `types.ts`.
-- `src/hooks/useApiKeys.ts` — reads keys from `.env` / `localStorage`.
+- `src/hooks/useApiKeys.ts` — reports which keys the server has configured (via
+  `/api/config`); it never handles key values.

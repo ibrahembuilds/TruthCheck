@@ -10,7 +10,6 @@ import {
   Link2,
   Loader2,
   Search,
-  Settings,
   Sparkles,
   Type,
 } from "lucide-react";
@@ -19,7 +18,6 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { SettingsDialog } from "@/components/SettingsDialog";
 import { PipelineStatus } from "@/components/PipelineStatus";
 import { VerdictCard } from "@/components/VerdictCard";
 import { useApiKeys } from "@/hooks/useApiKeys";
@@ -49,8 +47,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Home() {
-  const { tavilyKey, openaiKey, hiveKey, save, clear, hasKeys, hasHive, loaded } = useApiKeys();
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  const { hasKeys, hasHive } = useApiKeys();
   const [tab, setTab] = useState("text");
   const [text, setText] = useState("");
   const [url, setUrl] = useState("");
@@ -68,14 +65,13 @@ function Home() {
 
   async function go() {
     if (!hasKeys) {
-      setSettingsOpen(true);
-      toast.message("Add your API keys to get started");
+      toast.error("Fact-checking isn't configured on this server yet.");
       return;
     }
     setError(null);
     setResult(null);
     try {
-      const opts = { tavilyKey, openaiKey, onStep: setStep };
+      const opts = { tavilyKey: "", openaiKey: "", onStep: setStep };
       let r: VerdictResult;
       if (tab === "text") {
         if (!text.trim()) return toast.error("Paste a claim first");
@@ -112,14 +108,6 @@ function Home() {
           </div>
           <span className="text-[19px] font-semibold tracking-tight">TruthCheck</span>
         </div>
-        <button
-          onClick={() => setSettingsOpen(true)}
-          className="grid h-9 w-9 place-items-center rounded-full text-foreground/70 transition-colors hover:bg-white/70 hover:text-foreground"
-          aria-label="Settings"
-          title={loaded && hasKeys ? "API keys" : "Add keys"}
-        >
-          <Settings className="h-[18px] w-[18px]" strokeWidth={1.6} />
-        </button>
       </header>
 
       <main className="mx-auto max-w-3xl px-6 pt-10 pb-16 md:pt-20 md:pb-24 space-y-12">
@@ -194,15 +182,14 @@ function Home() {
                     disabled={aiChecking}
                     onClick={async () => {
                       if (!hasHive) {
-                        setSettingsOpen(true);
-                        toast.message("Add your Hive API key to run AI image detection");
+                        toast.message("AI image detection isn't configured on this server.");
                         return;
                       }
                       setAiCheck(null);
                       setAiError(null);
                       setAiChecking(true);
                       try {
-                        const r = await detectAiImage(hiveKey, image);
+                        const r = await detectAiImage("", image);
                         setAiCheck(r);
                       } catch (e: any) {
                         if (e instanceof HiveDetectionError) {
@@ -235,9 +222,7 @@ function Home() {
                   </Button>
                 </div>
               )}
-              {image && aiError && (
-                <HiveErrorPanel error={aiError} onOpenSettings={() => setSettingsOpen(true)} />
-              )}
+              {image && aiError && <HiveErrorPanel error={aiError} />}
               {image && aiCheck && <AiReport result={aiCheck} />}
             </TabsContent>
             <TabsContent value="document" className="mt-0 p-7">
@@ -303,16 +288,6 @@ function Home() {
         <span>TruthCheck · Evidence-first fact-checking</span>
         <span>Powered by Tavily · OpenAI gpt-5.5</span>
       </footer>
-
-      <SettingsDialog
-        open={settingsOpen}
-        onOpenChange={setSettingsOpen}
-        tavilyKey={tavilyKey}
-        openaiKey={openaiKey}
-        hiveKey={hiveKey}
-        onSave={save}
-        onClear={clear}
-      />
     </div>
   );
 }
@@ -526,13 +501,7 @@ function AiReport({ result }: { result: AiDetectionResult }) {
   );
 }
 
-function HiveErrorPanel({
-  error,
-  onOpenSettings,
-}: {
-  error: HiveDetectionError;
-  onOpenSettings: () => void;
-}) {
+function HiveErrorPanel({ error }: { error: HiveDetectionError }) {
   const color = "var(--verdict-false)";
   const stageLabel: Record<HiveDetectionError["stage"], string> = {
     network: "Network",
@@ -541,7 +510,6 @@ function HiveErrorPanel({
     empty: "Empty response",
     config: "Configuration",
   };
-  const needsKey = error.stage === "config" || error.status === 401 || error.status === 403;
 
   return (
     <div className="mt-4 overflow-hidden rounded-2xl border bg-card" style={{ borderColor: color }}>
@@ -618,11 +586,6 @@ function HiveErrorPanel({
           Next fix
         </div>
         <p className="text-sm leading-relaxed">{error.nextFix}</p>
-        {needsKey && (
-          <Button size="sm" variant="outline" className="gap-2" onClick={onOpenSettings}>
-            <Settings className="h-3.5 w-3.5" /> Open settings
-          </Button>
-        )}
       </div>
     </div>
   );

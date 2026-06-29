@@ -2,8 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 
 // Server-side proxy for OpenAI. The API key lives in the server environment
 // (OPENAI_API_KEY) and is injected here, so it is NEVER shipped to the browser.
-// A visitor may optionally supply their own key via the X-OpenAI-Key header
-// (from the in-app Settings dialog); when present it takes precedence.
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -22,8 +20,7 @@ export const Route = createFileRoute("/api/openai")({
         if (!apiKey) {
           return new Response(
             JSON.stringify({
-              error:
-                "No OpenAI API key configured. Set OPENAI_API_KEY on the server or add one in Settings.",
+              error: "No OpenAI API key configured. Set OPENAI_API_KEY in the server environment.",
             }),
             { status: 400, headers: { "Content-Type": "application/json", ...CORS } },
           );
