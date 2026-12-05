@@ -37,7 +37,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Paste a claim, URL, image, or document. Get a sourced verdict in seconds, powered by Tavily and OpenAI.",
+          "Paste a claim, URL, image, or document. Get a verdict with the web sources behind it, from Tavily search and an OpenAI model.",
       },
       { property: "og:title", content: "TruthCheck" },
       { property: "og:description", content: "Verify any claim with sources." },
@@ -113,10 +113,11 @@ function Home() {
       <main className="mx-auto max-w-3xl px-6 pt-10 pb-16 md:pt-20 md:pb-24 space-y-12">
         <section className="space-y-4 text-center">
           <h1 className="text-5xl md:text-6xl font-bold tracking-[-0.04em] leading-[1.02]">
-            Verify anything instantly.
+            Check a claim against the evidence.
           </h1>
           <p className="mx-auto max-w-xl text-lg md:text-xl text-muted-foreground font-medium leading-relaxed">
-            Paste a claim, a link, an image, or a document. Get a sourced verdict in seconds.
+            Paste a claim, a link, an image, or a document. Get a verdict with the sources behind
+            it.
           </p>
         </section>
 
@@ -280,13 +281,14 @@ function Home() {
         {result && <VerdictCard result={result} truthOnly={truthOnly} />}
 
         <p className="pt-2 text-center text-sm text-muted-foreground">
-          Trusted by journalists and researchers worldwide.
+          A verdict is an AI model&apos;s reading of what the web search found. Open the sources
+          before you rely on it.
         </p>
       </main>
 
       <footer className="mx-auto max-w-5xl px-6 pb-8 text-[11px] text-muted-foreground/70 flex justify-between flex-wrap gap-2">
         <span>TruthCheck · Evidence-first fact-checking</span>
-        <span>Powered by Tavily · OpenAI gpt-5.5</span>
+        <span>Search by Tavily · Verdicts by an OpenAI model</span>
       </footer>
     </div>
   );
